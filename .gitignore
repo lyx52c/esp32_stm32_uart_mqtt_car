@@ -1,0 +1,16 @@
+# Keil MDK 编译中间产物与日志（保留 .uvprojx 工程文件）
+stm32/*/MDK-ARM/build*.log
+stm32/*/MDK-ARM/car_f103/
+stm32/*/MDK-ARM/DebugConfig/
+stm32/*/MDK-ARM/*.uvguix.*
+stm32/*/MDK-ARM/*.lst
+
+# 编辑器/工具临时目录
+.screenshots/
+.vscode/
+__pycache__/
+*.pyc
+
+# 系统文件
+Thumbs.db
+.DS_Store

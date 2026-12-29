@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STM32 四驱小车 · 整车接线图（电线连接版）</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f5f6f8; color: #1c1c1e; font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; line-height: 1.7; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 20px 60px; }
+  h1 { font-size: 24px; margin: 8px 0 4px; }
+  h2 { font-size: 19px; margin: 36px 0 12px; padding-left: 10px; border-left: 4px solid #0f9d58; }
+  h3 { font-size: 16px; margin: 20px 0 8px; }
+  .sub { color: #666; font-size: 14px; margin: 0 0 16px; }
+  .card { background: #fff; border: 1px solid #e4e6eb; border-radius: 12px; padding: 18px 20px; margin: 14px 0; }
+  .badge { display: inline-block; padding: 2px 12px; border-radius: 999px; font-size: 13px; margin-right: 8px; }
+  .b-done { background: #e6f6ec; color: #0f9d58; border: 1px solid #0f9d58; }
+  .b-todo { background: #fff7e6; color: #b26a00; border: 1px solid #e0a030; }
+  .b-next { background: #e8f0fe; color: #1a56c4; border: 1px solid #1a56c4; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; background: #fff; }
+  th, td { border: 1px solid #dfe3e8; padding: 7px 10px; text-align: left; }
+  th { background: #f0f2f5; }
+  code { background: #f0f2f5; padding: 1px 6px; border-radius: 4px; font-size: 13px; }
+  ol.steps > li { margin-bottom: 14px; }
+  .warn { background: #fff4f2; border: 1px solid #f0b4aa; border-radius: 10px; padding: 12px 16px; }
+  .ok { background: #eefaf2; border: 1px solid #9fdcb4; border-radius: 10px; padding: 12px 16px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+  svg { display: block; width: 100%; height: auto; }
+  .footer { color: #777; font-size: 13px; margin-top: 36px; border-top: 1px dashed #ccc; padding-top: 12px; }
+
+  /* SVG 通用样式 */
+  .box { fill: #ffffff; stroke: #9aa4af; stroke-width: 1.4; rx: 8; }
+  .box-done { fill: #eefaf2; stroke: #0f9d58; stroke-width: 1.6; }
+  .box-next { fill: #f4f8ff; stroke: #1a56c4; stroke-width: 1.4; stroke-dasharray: 6 4; }
+  .box-core { fill: #eef4ff; stroke: #3467c9; stroke-width: 1.6; }
+  .t { font-size: 14px; fill: #1c1c1e; font-weight: 600; }
+  .c { font-size: 12px; fill: #555; }
+  .cc { font-size: 12px; fill: #0f9d58; font-weight: 600; }
+  .lb { font-size: 12px; fill: #333; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+  .red { stroke: #d93025; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .blk { stroke: #202124; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .blu { stroke: #1a56c4; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .orn { stroke: #e8710a; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .grn { stroke: #0f9d58; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .dash { stroke-dasharray: 6 4; }
+  .thin { stroke-width: 1.6; }
+  .dotR { fill: #d93025; } .dotB { fill: #202124; }
+  .motor { fill: #fff8e1; stroke: #b26a00; stroke-width: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>STM32 四驱小车 · 整车接线图</h1>
+<p class="sub">这是<strong>实际电线连接图</strong>（不是 PCB 原理图）：每根线从哪里到哪里、用什么线、怎么固定，照图接线即可。版本 v1.6 · 2026-12-21（板1 前轮 / 板2 后轮实际接线；STBY 改为 PA8 / PA11 各自独立控制；含物理电路原理图）</p>
+
+<div class="card">
+  <span class="badge b-done">已完成：整机接线（电源 · 开关 · 分线 · 双驱动 · 主控 · 电机 · 信号）+ 串口协议 + 四轮自检</span>
+  <span class="badge b-todo">待验证：四轮方向（F/B/L/R）与落地试车</span>
+  <span class="badge b-next">下一步：架空发 A+F/L/R 确认方向；轮子反了就改 motor.c 的 invert</span>
+  <p style="margin:12px 0 0"><strong>实际接线分区：板1 管前轮（A 左前、B 右前），板2 管后轮（A 左后、B 右后）；串口 115200，USB-TTL 为 COM6。</strong></p>
+</div>
+
+<h2>1. 最终目标与系统链路</h2>
+<div class="card">
+  <p style="margin-top:0">手机自己写的 <strong>APK / 小程序</strong> →（蓝牙 BLE 或 WiFi / MQTT）→ <strong>ESP32</strong> →（UART2 串口，PA2/PA3）→ <strong>STM32F103C8T6</strong> →（4 路 PWM + 8 路方向 + PA8/PA11 使能）→ <strong>两块 TB6612</strong> → <strong>4 个 TT 电机</strong>。</p>
+  <table>
+    <tr><th>阶段</th><th>内容</th><th>状态</th></tr>
+    <tr><td>一期</td><td>有线调通：USB-TTL 发指令 → STM32 → 四电机正反转、调速、差速转向</td><td>当前</td></tr>
+    <tr><td>二期</td><td>ESP32（ESP-IDF）做 UART 透传桥，开蓝牙 / WiFi</td><td>未开始</td></tr>
+    <tr><td>三期</td><td>自制 APK / 小程序，手机遥控</td><td>未开始</td></tr>
+  </table>
+  <p class="sub" style="margin:10px 0 0">本图把一期、二期的线都画全了；<strong>虚线部分（ESP32 相关）二期再接，现在不用管</strong>。</p>
+</div>
+
+<h2>2. 电源接线图（动力 + 逻辑供电）</h2>
+<div class="card">
+<svg viewBox="0 0 1240 740" xmlns="http://www.w3.org/2000/svg" aria-label="电源接线图">
+  <!-- 图例 -->
+  <g>
+    <line x1="480" y1="34" x2="510" y2="34" class="red"/><text x="516" y="38" class="c">正极（红）</text>
+    <line x1="620" y1="34" x2="650" y2="34" class="blk"/><text x="656" y="38" class="c">负极（黑）</text>
+    <line x1="760" y1="34" x2="790" y2="34" class="blu"/><text x="796" y="38" class="c">5V</text>
+    <line x1="850" y1="34" x2="880" y2="34" class="orn"/><text x="886" y="38" class="c">3.3V</text>
+    <line x1="960" y1="34" x2="990" y2="34" class="grn"/><text x="996" y="38" class="c">信号</text>
+    <line x1="1070" y1="34" x2="1100" y2="34" class="blk thin dash"/><text x="1106" y="38" class="c">虚线=二期</text>
+  </g>
+
+  <!-- 电池 → 开关 -->
+  <line x1="200" y1="115" x2="270" y2="115" class="red"/>
+  <text x="235" y="100" text-anchor="middle" class="cc">已接好</text>
+  <text x="235" y="140" text-anchor="middle" class="c">2.5²</text>
+  <!-- 开关输出 → 分线盒正 -->
+  <path d="M420 120 L450 120 L450 170 L480 170" class="red"/>
+  <!-- 电池负极 → 分线盒负 -->
+  <path d="M120 160 L120 250 L480 250" class="blk"/>
+  <text x="300" y="242" text-anchor="middle" class="lb">负极直通，不过开关</text>
+
+  <!-- 分线盒内部（黑盒示意：端子与内部焊点相连） -->
+  <path d="M480 170 L570 180" class="red thin"/>
+  <path d="M480 250 L570 250" class="blk thin"/>
+  <circle cx="570" cy="180" r="7" class="dotR"/>
+  <circle cx="570" cy="250" r="7" class="dotB"/>
+  <text x="592" y="185" class="c">总正</text>
+  <text x="592" y="255" class="c">总负</text>
+
+  <!-- 分线点 → 板1（路①） -->
+  <path d="M660 135 L810 135 L810 120 L960 120" class="red"/>
+  <path d="M660 160 L960 160" class="blk"/>
+  <!-- 分线点 → 板2（路②） -->
+  <path d="M660 215 L810 215 L810 280 L960 280" class="red"/>
+  <path d="M660 240 L790 240 L790 320 L960 320" class="blk"/>
+  <text x="880" y="108" text-anchor="middle" class="lb">路①</text>
+  <text x="880" y="264" text-anchor="middle" class="lb">路②</text>
+
+  <!-- 分线盒底 → DCP3512 -->
+  <line x1="610" y1="300" x2="610" y2="380" class="red"/>
+  <line x1="530" y1="300" x2="530" y2="380" class="blk"/>
+  <text x="622" y="345" class="lb">IN+</text>
+  <text x="500" y="345" class="lb">IN−</text>
+
+  <!-- DCP OUT1 → STM32 5V -->
+  <path d="M660 420 L730 420 L730 445 L810 445" class="blu"/>
+  <text x="735" y="410" text-anchor="middle" class="lb">OUT1 = 5.0V（先调压再接）</text>
+
+  <!-- STM32 3.3V → 板2 → 板1 -->
+  <path d="M950 420 L950 370 L1030 370 L1030 340" class="orn"/>
+  <line x1="1030" y1="240" x2="1030" y2="180" class="orn"/>
+  <text x="1042" y="215" class="lb">3.3V：仅 VCC（两板共用）</text>
+  <text x="960" y="392" class="lb">STM32 的 3.3V 脚</text>
+  <!-- STM32 PA8/PA11 → 两板 STBY（各自独立） -->
+  <path d="M1040 470 L1200 470 L1200 130 L1174 130" class="grn"/>
+  <text x="1100" y="68" text-anchor="middle" class="lb">PA8 → 板1 STBY</text>
+  <path d="M1040 500 L1230 500 L1230 290 L1174 290" class="grn"/>
+  <text x="1100" y="370" text-anchor="middle" class="lb">PA11 → 板2 STBY</text>
+
+  <!-- DCP OUT2 → ESP32（二期） -->
+  <path d="M560 490 L560 630 L810 630" class="blu dash"/>
+  <text x="660" y="618" text-anchor="middle" class="lb">OUT2 = 5V → ESP32 VIN（二期）</text>
+  <!-- STM32 ↔ ESP32 UART2（二期） -->
+  <line x1="950" y1="540" x2="950" y2="590" class="grn dash"/>
+  <text x="962" y="570" class="lb">UART2：PA2/PA3 交叉连接</text>
+
+  <!-- 模块框 -->
+  <g>
+    <rect x="40" y="70" width="160" height="90" rx="8" class="box-done"/>
+    <text x="120" y="98" text-anchor="middle" class="t">电池 7.4V</text>
+    <text x="120" y="120" text-anchor="middle" class="c">2600mAh 2S</text>
+    <text x="120" y="140" text-anchor="middle" class="c">T插动力公头</text>
+  </g>
+  <g>
+    <rect x="270" y="80" width="150" height="80" rx="8" class="box"/>
+    <text x="345" y="108" text-anchor="middle" class="t">KCD4 船型开关</text>
+    <text x="345" y="130" text-anchor="middle" class="c">只串正极红线</text>
+    <text x="345" y="150" text-anchor="middle" class="c">装车尾（见第3节）</text>
+  </g>
+  <g>
+    <rect x="480" y="120" width="180" height="180" rx="8" class="box"/>
+    <text x="570" y="140" text-anchor="middle" class="t">分线点</text>
+    <text x="570" y="285" text-anchor="middle" class="c" transform="translate(0,-14)"></text>
+    <text x="570" y="322" text-anchor="middle" class="c">1 进 3 出：板1·板2·DCP</text>
+    <text x="570" y="340" text-anchor="middle" class="c">总正/总负各 4 根线</text>
+  </g>
+
+  <g>
+    <rect x="960" y="80" width="220" height="100" rx="8" class="box"/>
+    <text x="1070" y="104" text-anchor="middle" class="t">TB6612 板1（前轮）</text>
+    <text x="1070" y="126" text-anchor="middle" class="c">VM·GND = 动力 7.4V（路①）</text>
+    <text x="1070" y="146" text-anchor="middle" class="c">VCC = 3.3V，STBY ← PA8</text>
+    <text x="1070" y="166" text-anchor="middle" class="c">AO→左前电机 BO→右前电机</text>
+  </g>
+  <g>
+    <rect x="960" y="240" width="220" height="100" rx="8" class="box"/>
+    <text x="1070" y="264" text-anchor="middle" class="t">TB6612 板2（后轮）</text>
+    <text x="1070" y="286" text-anchor="middle" class="c">VM·GND = 动力 7.4V（路②）</text>
+    <text x="1070" y="306" text-anchor="middle" class="c">VCC = 3.3V，STBY ← PA11</text>
+    <text x="1070" y="326" text-anchor="middle" class="c">AO→左后电机 BO→右后电机</text>
+  </g>
+  <g>
+    <rect x="480" y="380" width="180" height="110" rx="8" class="box"/>
+    <text x="570" y="404" text-anchor="middle" class="t">DCP3512</text>
+    <text x="570" y="426" text-anchor="middle" class="c">IN± ← 分线点</text>
+    <text x="570" y="446" text-anchor="middle" class="c">OUT1=5V → STM32</text>
+    <text x="570" y="466" text-anchor="middle" class="c">OUT3=6V 舵机预留</text>
+  </g>
+  <g>
+    <rect x="810" y="420" width="230" height="120" rx="8" class="box-core"/>
+    <text x="925" y="452" text-anchor="middle" class="t">STM32F103C8T6</text>
+    <text x="925" y="474" text-anchor="middle" class="c">5V 脚 ← OUT1（蓝线）</text>
+    <text x="925" y="494" text-anchor="middle" class="c">3.3V 脚 → 两板 VCC</text>
+    <text x="925" y="514" text-anchor="middle" class="c">PA9/PA10 → USB-TTL 调试</text>
+  </g>
+  <g>
+    <rect x="810" y="590" width="230" height="80" rx="8" class="box-next"/>
+    <text x="925" y="622" text-anchor="middle" class="t">ESP32（二期）</text>
+    <text x="925" y="644" text-anchor="middle" class="c">VIN ← OUT2 5V</text>
+  </g>
+
+  <text x="620" y="712" text-anchor="middle" class="c">共地说明：总负焊点就是全车 GND 基准。DCP3512 的 IN− 与输出侧 GND 内部直通，所以 STM32 / ESP32 的 GND 自动与总负连通；两块 TB6612 的 GND 已接总负。</text>
+</svg>
+<div class="warn" style="margin-top:10px">
+  <strong>分线点怎么做（两种任选）：</strong><br>
+  ① 焊接：总正 = 开关输出红线 + 板1 VM 红线 + 板2 VM 红线 + DCP IN+ 红线，4 根拧合焊牢，套热缩管；总负 = 电池黑线 + 板1 GND 黑线 + 板2 GND 黑线 + DCP IN− 黑线，同样处理。<br>
+  ② 免焊：买 2 个 5 孔快速接线端子（如 221-415 国产同款），正极插一个、负极插一个，剥线 10mm 插入压紧。<br>
+  <strong>动力汇流只在分线点做，不要在驱动板排针上桥接中转电流；每块驱动板的 VM/GND 只焊一根线。</strong>
+</div>
+
+<h3>开关接线特写（你的 4 脚带灯 KCD4，实拍已核对）</h3>
+<svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" aria-label="开关接线特写">
+  <!-- 红线进 -->
+  <line x1="150" y1="110" x2="400" y2="110" class="red"/>
+  <text x="270" y="96" text-anchor="middle" class="lb">电池延长线红线（来）</text>
+  <!-- 红线出 -->
+  <line x1="620" y1="110" x2="850" y2="110" class="red"/>
+  <text x="740" y="96" text-anchor="middle" class="lb">红线（出）→ 总正分线点</text>
+  <!-- 黑线直通 -->
+  <line x1="150" y1="230" x2="850" y2="230" class="blk"/>
+  <text x="270" y="256" text-anchor="middle" class="lb">黑线直通，不过开关</text>
+  <text x="740" y="256" text-anchor="middle" class="lb">→ 总负分线点</text>
+  <!-- 开关内部：A-B 桥 -->
+  <line x1="400" y1="110" x2="450" y2="110" class="red thin"/>
+  <line x1="570" y1="110" x2="620" y2="110" class="red thin"/>
+  <line x1="450" y1="110" x2="570" y2="110" class="red thin"/>
+  <circle cx="450" cy="110" r="5" class="dotR"/>
+  <circle cx="570" cy="110" r="5" class="dotR"/>
+  <text x="510" y="150" text-anchor="middle" class="c">ON：A-B 导通 / OFF：断开</text>
+  <!-- 灯脚 -->
+  <line x1="470" y1="180" x2="470" y2="200" class="blk thin"/>
+  <line x1="550" y1="180" x2="550" y2="200" class="blk thin"/>
+  <text x="510" y="222" text-anchor="middle" class="c">灯脚 ×2：悬空不接（7.4V 下灯不亮属正常）</text>
+
+  <rect x="60" y="60" width="90" height="100" rx="8" class="box-done"/>
+  <text x="105" y="100" text-anchor="middle" class="c">电池+</text>
+  <text x="105" y="122" text-anchor="middle" class="c">延长线</text>
+  <text x="105" y="142" text-anchor="middle" class="cc">已接✔</text>
+  <rect x="400" y="55" width="220" height="130" rx="8" class="box"/>
+  <text x="510" y="80" text-anchor="middle" class="t">KCD4 船型开关</text>
+  <text x="400" y="46" text-anchor="middle" class="c">脚A（主触点）</text>
+  <text x="620" y="46" text-anchor="middle" class="c">脚B（主触点）</text>
+  <rect x="850" y="60" width="110" height="100" rx="8" class="box"/>
+  <text x="905" y="105" text-anchor="middle" class="c">分线点</text>
+  <text x="905" y="127" text-anchor="middle" class="c">总正/总负</text>
+  <text x="510" y="288" text-anchor="middle" class="c">主触点两脚用蜂鸣档找：ON 导通、OFF 断开的一对。开关是串在同一根红线上，不是一红一黑！</text>
+</svg>
+<div class="warn" style="margin-top:6px">
+  <strong>严禁：把红线、黑线分别接在主触点 A、B 两端</strong>——那样合上开关就是电池正负极直接短路，会打火伤电池。开关两个主触点脚接的是同一根红线的两头（一进一出）。
+</div>
+
+<h3>物理电路原理图（课本符号画法）</h3>
+<p class="sub">上面是实物接线图，这张是同一个电路的物理原理图：开关串联在正极干线上，三条负载支路并联。</p>
+<svg viewBox="0 0 920 440" xmlns="http://www.w3.org/2000/svg" aria-label="物理电路原理图">
+  <!-- 顶部正极干线 -->
+  <line x1="150" y1="70" x2="300" y2="70" class="red"/>
+  <line x1="400" y1="70" x2="750" y2="70" class="red"/>
+  <!-- 开关（闸刀，断开状态画法） -->
+  <circle cx="300" cy="70" r="4" class="dotR"/>
+  <circle cx="400" cy="70" r="4" class="dotR"/>
+  <line x1="305" y1="70" x2="392" y2="48" class="red"/>
+  <text x="350" y="34" text-anchor="middle" class="c">开关（串联在正极干线）</text>
+  <!-- 左侧电池 -->
+  <line x1="150" y1="70" x2="150" y2="185" class="red"/>
+  <line x1="118" y1="185" x2="182" y2="185" class="red"/>
+  <line x1="136" y1="205" x2="164" y2="205" class="blk"/>
+  <line x1="150" y1="205" x2="150" y2="340" class="blk"/>
+  <text x="192" y="181" class="c">+</text>
+  <text x="192" y="216" class="c">−</text>
+  <text x="132" y="150" text-anchor="end" class="c">电池 7.4V</text>
+  <!-- 支路1：板1 -->
+  <line x1="450" y1="70" x2="450" y2="165" class="red"/>
+  <rect x="415" y="165" width="70" height="70" class="box"/>
+  <text x="450" y="207" text-anchor="middle" class="t">板1</text>
+  <line x1="450" y1="235" x2="450" y2="340" class="blk"/>
+  <text x="450" y="262" text-anchor="middle" class="c">TB6612 前轮</text>
+  <!-- 支路2：板2 -->
+  <line x1="600" y1="70" x2="600" y2="165" class="red"/>
+  <rect x="565" y="165" width="70" height="70" class="box"/>
+  <text x="600" y="207" text-anchor="middle" class="t">板2</text>
+  <line x1="600" y1="235" x2="600" y2="340" class="blk"/>
+  <text x="600" y="262" text-anchor="middle" class="c">TB6612 后轮</text>
+  <!-- 支路3：DCP3512 -->
+  <line x1="750" y1="70" x2="750" y2="165" class="red"/>
+  <rect x="715" y="165" width="70" height="70" class="box"/>
+  <text x="750" y="207" text-anchor="middle" class="t">DCP</text>
+  <line x1="750" y1="235" x2="750" y2="340" class="blk"/>
+  <text x="750" y="262" text-anchor="middle" class="c">DCP3512 降压</text>
+  <!-- 底部负极干线 -->
+  <line x1="150" y1="340" x2="750" y2="340" class="blk"/>
+  <text x="170" y="366" class="c">负极干线（黑线，直通不过开关）</text>
+  <!-- 并联节点 -->
+  <circle cx="450" cy="70" r="4" class="dotR"/>
+  <circle cx="600" cy="70" r="4" class="dotR"/>
+  <circle cx="750" cy="70" r="4" class="dotR"/>
+  <circle cx="450" cy="340" r="4" class="dotB"/>
+  <circle cx="600" cy="340" r="4" class="dotB"/>
+  <circle cx="750" cy="340" r="4" class="dotB"/>
+  <text x="460" y="412" text-anchor="middle" class="c">三条支路并联：每条支路两端都是完整的 7.4V；开关断开，整个回路切断，全车断电。</text>
+</svg>
+</div>
+
+<h2>3. 信号、电机接线 + 模块摆放位置</h2>
+<div class="card">
+<h3 style="margin-top:0">引脚分配表（v1.4 最终版）</h3>
+<table>
+  <tr><th>功能</th><th>STM32 引脚</th><th>接到</th></tr>
+  <tr><td>左前 PWM</td><td>PA6（TIM3_CH1）</td><td>板1 PWMA（前轮 A 路）</td></tr>
+  <tr><td>右前 PWM</td><td>PA7（TIM3_CH2）</td><td>板1 PWMB（前轮 B 路）</td></tr>
+  <tr><td>左后 PWM</td><td>PB0（TIM3_CH3）</td><td>板2 PWMA（后轮 A 路）</td></tr>
+  <tr><td>右后 PWM</td><td>PB1（TIM3_CH4）</td><td>板2 PWMB（后轮 B 路）</td></tr>
+  <tr><td>左前方向</td><td>PB8 / PB9</td><td>板1 AIN1 / AIN2</td></tr>
+  <tr><td>右前方向</td><td>PB12 / PB13</td><td>板1 BIN1 / BIN2</td></tr>
+  <tr><td>左后方向</td><td>PB14 / PB15</td><td>板2 AIN1 / AIN2</td></tr>
+  <tr><td>右后方向</td><td>PB5 / PB6</td><td>板2 BIN1 / BIN2</td></tr>
+  <tr><td><strong>驱动使能 STBY（前）</strong></td><td><strong>PA8（GPIO 输出）</strong></td><td>板1 STBY（单独一根杜邦线）</td></tr>
+  <tr><td><strong>驱动使能 STBY（后）</strong></td><td><strong>PA11（GPIO 输出）</strong></td><td>板2 STBY（单独一根杜邦线）</td></tr>
+  <tr><td>逻辑电 VCC</td><td>3.3V 脚</td><td>两板 VCC</td></tr>
+  <tr><td>调试串口</td><td>PA9(TX) / PA10(RX)</td><td>USB-TTL RXD / TXD（交叉）+ GND</td></tr>
+  <tr><td>ESP32 串口（二期）</td><td>PA2(TX) / PA3(RX)</td><td>ESP32 RX / TX（交叉）+ GND</td></tr>
+  <tr><td>烧录</td><td>PA13(SWDIO) / PA14(SWCLK)</td><td>ST-Link，勿占用</td></tr>
+  <tr><td>预留：超声波</td><td>PA1(Trig) / PA4(Echo)</td><td>Echo 需分压到 3.3V</td></tr>
+  <tr><td>预留：舵机</td><td>PB7（TIM4_CH2）</td><td>SG90 信号（电源用 DCP 6V）</td></tr>
+  <tr><td>预留：雷达</td><td>PB10 / PB11</td><td>USART3</td></tr>
+  <tr><td>预留：四路循迹</td><td>PA0 / PA5 / PB3 / PB4</td><td>PB3/PB4 需关 JTAG（保留 SWD）</td></tr>
+</table>
+<p class="sub" style="margin:8px 0 0">PA11/PA12 是 USB 引脚，本车不用 USB，PA11 已用作板2 的 STBY；PA12 备用。</p>
+
+<svg viewBox="0 0 1200 580" xmlns="http://www.w3.org/2000/svg" aria-label="信号与电机接线图">
+  <!-- ESP32 ↔ STM32 -->
+  <line x1="185" y1="110" x2="185" y2="170" class="grn dash"/>
+  <text x="197" y="145" class="lb">UART2（二期）：PA2(TX)→ESP32 RX，PA3(RX)←ESP32 TX，GND 对接</text>
+  <!-- STM32 → 板1 -->
+  <path d="M310 210 L400 210 L400 100 L500 100" class="grn"/>
+  <path d="M310 240 L430 240 L430 130 L500 130" class="blu"/>
+  <text x="414" y="196" text-anchor="middle" class="lb">PWM</text>
+  <text x="452" y="226" text-anchor="middle" class="lb">方向</text>
+  <!-- STM32 → 板2 -->
+  <path d="M310 320 L400 320 L400 340 L500 340" class="grn"/>
+  <path d="M310 350 L430 350 L430 380 L500 380" class="blu"/>
+  <text x="418" y="312" text-anchor="middle" class="lb">PWM</text>
+  <text x="452" y="404" text-anchor="middle" class="lb">方向</text>
+  <!-- STBY 使能：PA8→板1，PA11→板2（各自独立） -->
+  <path d="M310 270 L360 270 L360 190 L500 190" class="grn"/>
+  <text x="424" y="182" text-anchor="middle" class="lb">PA8 → STBY</text>
+  <path d="M310 385 L475 385 L475 445 L500 445" class="grn"/>
+  <text x="386" y="368" text-anchor="middle" class="lb">PA11 → STBY</text>
+  <!-- STM32 → USB-TTL -->
+  <line x1="185" y1="390" x2="185" y2="450" class="grn"/>
+  <text x="197" y="425" class="lb">交叉：PA9→RXD，PA10→TXD</text>
+  <!-- 板 → 电机 -->
+  <line x1="810" y1="90" x2="976" y2="90" class="red thin"/>
+  <line x1="810" y1="180" x2="976" y2="180" class="red thin"/>
+  <line x1="810" y1="350" x2="976" y2="350" class="red thin"/>
+  <line x1="810" y1="440" x2="976" y2="440" class="red thin"/>
+  <text x="893" y="78" text-anchor="middle" class="lb">AO1/AO2</text>
+  <text x="893" y="168" text-anchor="middle" class="lb">BO1/BO2</text>
+  <text x="893" y="338" text-anchor="middle" class="lb">AO1/AO2</text>
+  <text x="893" y="428" text-anchor="middle" class="lb">BO1/BO2</text>
+
+  <g>
+    <rect x="60" y="40" width="250" height="70" rx="8" class="box-next"/>
+    <text x="185" y="68" text-anchor="middle" class="t">ESP32（二期）</text>
+    <text x="185" y="90" text-anchor="middle" class="c">蓝牙 / WiFi → 手机 APK</text>
+  </g>
+  <g>
+    <rect x="60" y="170" width="250" height="220" rx="8" class="box-core"/>
+    <text x="185" y="200" text-anchor="middle" class="t">STM32F103C8T6</text>
+    <text x="185" y="228" text-anchor="middle" class="c">PWM：PA6 PA7 PB0 PB1</text>
+    <text x="185" y="252" text-anchor="middle" class="c">方向：PB8/9 · PB12/13</text>
+    <text x="185" y="274" text-anchor="middle" class="c">PB14/15 · PB5/6</text>
+    <text x="185" y="304" text-anchor="middle" class="c">调试：PA9/PA10（USART1）</text>
+    <text x="185" y="328" text-anchor="middle" class="c">通信：PA2/PA3（USART2）</text>
+    <text x="185" y="352" text-anchor="middle" class="c">使能：PA8→板1、PA11→板2</text>
+    <text x="185" y="374" text-anchor="middle" class="c">PA13/PA14 = SWD 烧录口</text>
+  </g>
+  <g>
+    <rect x="500" y="40" width="310" height="190" rx="8" class="box"/>
+    <text x="655" y="70" text-anchor="middle" class="t">TB6612 板1（前轮）</text>
+    <text x="655" y="98" text-anchor="middle" class="c">PWMA←PA6　PWMB←PA7</text>
+    <text x="655" y="122" text-anchor="middle" class="c">AIN1←PB8　AIN2←PB9</text>
+    <text x="655" y="146" text-anchor="middle" class="c">BIN1←PB12　BIN2←PB13</text>
+    <text x="655" y="176" text-anchor="middle" class="c">VCC←3.3V　STBY←PA8　GND←总负</text>
+    <text x="655" y="206" text-anchor="middle" class="c">AO→左前　BO→右前（0.75² 焊排针）</text>
+  </g>
+  <g>
+    <rect x="500" y="300" width="310" height="190" rx="8" class="box"/>
+    <text x="655" y="330" text-anchor="middle" class="t">TB6612 板2（后轮）</text>
+    <text x="655" y="358" text-anchor="middle" class="c">PWMA←PB0　PWMB←PB1</text>
+    <text x="655" y="382" text-anchor="middle" class="c">AIN1←PB14　AIN2←PB15</text>
+    <text x="655" y="406" text-anchor="middle" class="c">BIN1←PB5　BIN2←PB6</text>
+    <text x="655" y="436" text-anchor="middle" class="c">VCC←3.3V　STBY←PA11　GND←总负</text>
+    <text x="655" y="466" text-anchor="middle" class="c">AO→左后　BO→右后（0.75² 焊排针）</text>
+  </g>
+  <g>
+    <rect x="60" y="450" width="250" height="80" rx="8" class="box"/>
+    <text x="185" y="478" text-anchor="middle" class="t">USB-TTL（CH340）</text>
+    <text x="185" y="500" text-anchor="middle" class="c">插电脑：串口助手发指令看日志</text>
+  </g>
+  <g>
+    <circle cx="1000" cy="90" r="24" class="motor"/><text x="1000" y="96" text-anchor="middle" class="t">M</text>
+    <text x="1040" y="96" class="t">左前电机</text>
+    <circle cx="1000" cy="180" r="24" class="motor"/><text x="1000" y="186" text-anchor="middle" class="t">M</text>
+    <text x="1040" y="186" class="t">右前电机</text>
+    <circle cx="1000" cy="350" r="24" class="motor"/><text x="1000" y="356" text-anchor="middle" class="t">M</text>
+    <text x="1040" y="356" class="t">左后电机</text>
+    <circle cx="1000" cy="440" r="24" class="motor"/><text x="1000" y="446" text-anchor="middle" class="t">M</text>
+    <text x="1040" y="446" class="t">右后电机</text>
+  </g>
+</svg>
+<p class="sub">接线分区：板1 管前轮（AO→左前、BO→右前），板2 管后轮（AO→左后、BO→右后）。电机两根线不分正负，焊上即可。首次架空试车时某个轮子转向反了，<strong>把那个电机的两根线对调</strong>（或改 motor.c 里的 invert，二选一）。</p>
+
+<h3>STBY 使能脚：PA8 / PA11 分别控制（v1.5 变更）</h3>
+<div class="card">
+  <p style="margin-top:0">两块 TB6612 的 <code>STBY</code> 不再直接接 3.3V，改为<strong>各自一根杜邦线直连 STM32</strong>，不串联、不互相借道：</p>
+  <table>
+    <tr><th>STM32 引脚</th><th>接到</th><th>控制范围</th></tr>
+    <tr><td><code>PA8</code></td><td>板1 STBY</td><td>前轮两电机</td></tr>
+    <tr><td><code>PA11</code></td><td>板2 STBY</td><td>后轮两电机</td></tr>
+  </table>
+  <table style="margin-top:10px">
+    <tr><th>输出电平</th><th>驱动板状态</th><th>用途</th></tr>
+    <tr><td>高电平（3.3V）</td><td>工作，电机可转</td><td>正常行驶</td></tr>
+    <tr><td>低电平（0V）</td><td>待机，电机立即停转</td><td>上电默认、急停、通信超时保护</td></tr>
+  </table>
+  <p class="sub" style="margin-bottom:6px"><strong>VCC 仍接 3.3V，只有 STBY 改由 GPIO 控制。</strong>两根线互不相干，接错一根只影响对应一侧，排查更直观。</p>
+  <div class="warn">软件要点：① 两个 GPIO 上电都初始化为<strong>低电平</strong>（待机，防止上电瞬间抽车）；② PWM 与方向初始化完成后同时拉高使能；③ 串口急停或通信超时时同时拉低。可选：每个 STBY 与 GND 之间并 10k 下拉电阻作双重保险。</div>
+</div>
+
+<h3>模块在车上怎么摆、开关贴哪里</h3>
+<div class="grid2">
+<div>
+<svg viewBox="0 0 640 450" xmlns="http://www.w3.org/2000/svg" aria-label="底盘摆放俯视图">
+  <rect x="80" y="50" width="480" height="340" rx="14" fill="#fafbfc" stroke="#9aa4af" stroke-width="1.6"/>
+  <rect x="52" y="95" width="24" height="70" rx="6" fill="#dfe3e8" stroke="#9aa4af"/>
+  <rect x="52" y="285" width="24" height="70" rx="6" fill="#dfe3e8" stroke="#9aa4af"/>
+  <rect x="564" y="95" width="24" height="70" rx="6" fill="#dfe3e8" stroke="#9aa4af"/>
+  <rect x="564" y="285" width="24" height="70" rx="6" fill="#dfe3e8" stroke="#9aa4af"/>
+  <text x="320" y="34" text-anchor="middle" class="t">车头方向 ↑</text>
+  <rect x="100" y="66" width="440" height="150" rx="10" fill="none" stroke="#1a56c4" stroke-dasharray="5 4"/>
+  <text x="120" y="88" class="c">上层亚克力板</text>
+  <rect x="200" y="96" width="140" height="52" rx="8" class="box-core"/>
+  <text x="270" y="127" text-anchor="middle" class="c">STM32（中前）</text>
+  <rect x="200" y="158" width="140" height="44" rx="8" class="box-next"/>
+  <text x="270" y="185" text-anchor="middle" class="c">ESP32（二期）</text>
+  <rect x="380" y="96" width="140" height="52" rx="8" class="box"/>
+  <text x="450" y="118" text-anchor="middle" class="c">DCP3512</text>
+  <text x="450" y="138" text-anchor="middle" class="c">（右上，好调压）</text>
+  <rect x="210" y="250" width="180" height="80" rx="8" class="box-done"/>
+  <text x="300" y="282" text-anchor="middle" class="c">电池（下层中部）</text>
+  <text x="300" y="304" text-anchor="middle" class="c">扎带固定，重心居中</text>
+  <rect x="104" y="246" width="90" height="88" rx="8" class="box"/>
+  <text x="149" y="284" text-anchor="middle" class="c">板1</text>
+  <text x="149" y="304" text-anchor="middle" class="c">靠前（前轮）</text>
+  <rect x="446" y="246" width="90" height="88" rx="8" class="box"/>
+  <text x="491" y="284" text-anchor="middle" class="c">板2</text>
+  <text x="491" y="304" text-anchor="middle" class="c">靠后（后轮）</text>
+  <rect x="255" y="352" width="130" height="32" rx="8" fill="#fdeceb" stroke="#d93025" stroke-width="1.6"/>
+  <text x="320" y="373" text-anchor="middle" class="c">船型开关：车尾后缘</text>
+</svg>
+</div>
+<div>
+  <table>
+    <tr><th>模块</th><th>位置与固定方式</th></tr>
+    <tr><td>电池</td><td>下层中部，扎带穿过底盘孔绑紧（重心居中、不压电机线）</td></tr>
+    <tr><td>船型开关</td><td><strong>车尾后缘，伸手可及</strong>：亚克力板开孔卡入，或扎带/双面胶固定，底部垫绝缘（热缩管/电工胶布），防止金属脚碰板</td></tr>
+    <tr><td>STM32</td><td>上层中前，铜柱 + 螺丝（没有铜柱就用厚双面胶 + 绝缘垫）</td></tr>
+    <tr><td>DCP3512</td><td>上层右侧，调压旋钮朝上，方便万用表表笔接触</td></tr>
+    <tr><td>TB6612 ×2</td><td>板1 靠前管前轮、板2 靠后管后轮，各靠近本侧电机，缩短电机粗线</td></tr>
+    <tr><td>ESP32</td><td>上层（二期装），天线区伸出车体边缘、远离电机</td></tr>
+  </table>
+  <p class="sub" style="margin-top:8px">走线原则：<strong>动力粗线沿底盘两侧走，信号杜邦线走中间</strong>，全部分段用扎带固定，远离电机齿轮和轮子；所有焊点套热缩管。</p>
+</div>
+</div>
+</div>
+
+<h2>4. 分步操作（从你现在的状态开始）</h2>
+<div class="card">
+<ol class="steps">
+  <li><strong>拔下电池</strong>（焊接期间电池不挂在延长线上）。准备好烙铁、焊锡、热缩管、万用表。</li>
+  <li><strong>接开关</strong>：把 T 插延长线空着的那一端剪断剥线 → 红线焊到船型开关的一个脚，另一个脚焊一段新红线作为「开关输出」；黑线不动，就是总负。开关两脚之间如带灯脚，参考开关标识，只串正极两脚即可。</li>
+  <li><strong>做分线点（1 进 3 出）</strong>：总正 = 开关输出 + 板1 VM 红线 + 板2 VM 红线 + DCP IN+ 红线（0.75²）；总负 = 电池黑线 + 板1 GND 黑线 + 板2 GND 黑线 + DCP IN− 黑线。分别拧合焊牢、套热缩管（或用 5 孔端子 ×2）。</li>
+  <li><strong>接两块驱动板动力电</strong>：分线点引出的路①红黑焊到板1 的 VM/GND 排针针脚；路②红黑焊到板2 的 VM/GND 排针针脚。每处只焊一根线，焊完套热缩管。</li>
+  <li><strong>接 DCP3512 输入</strong>：分线点引出的 IN± 细线压入 DCP3512 输入螺丝端子（红 IN+、黑 IN−），拧紧。</li>
+  <li><strong>空载调压</strong>：确认 OUT1 什么都没接 → 插电池、合开关 → 万用表量 OUT1，调旋钮到 <strong>5.0V</strong>（OUT2 也顺手调 5V）→ 断开关、拔电池。</li>
+  <li><strong>接逻辑电</strong>：OUT1 → STM32 的 <code>5V</code> 脚；STM32 的 <code>3.3V</code> 脚 → 两块 TB6612 的 <code>VCC</code>（杜邦线，两板共用）。<strong>STBY 不接 3.3V</strong>：<code>PA8 → 板1 STBY</code>、<code>PA11 → 板2 STBY</code>，各一根杜邦线直连，不串联。</li>
+  <li><strong>接信号</strong>：按第 3 节表格插杜邦线（4 路 PWM + 8 路方向）；USB-TTL：PA9→RXD、PA10→TXD、GND 对接。</li>
+  <li><strong>接电机</strong>：0.75² 线，板1（前轮）AO→左前、BO→右前；板2（后轮）AO→左后、BO→右后，焊排针 + 热缩管。</li>
+  <li><strong>上车固定</strong>：按第 3 节摆位固定各模块、扎带理线，然后做第 5 节检查。</li>
+</ol>
+</div>
+
+<h2>5. 上电检查清单（按顺序，全部通过才试车）</h2>
+<div class="card">
+  <ol>
+    <li><strong>不插电池</strong>，蜂鸣档查共地：板1 GND、板2 GND、DCP IN−、STM32 GND 之间全部导通；总正与总负之间<strong>不导通</strong>（蜂鸣档不响，排除短路）。</li>
+    <li>插电池、合开关：量板1 VM-GND、板2 VM-GND 均为 7.4V 左右；断开关后归零 → 开关与分路正常。</li>
+    <li>量 DCP3512 OUT1 = 5.0V（偏差就调旋钮，调好再接 STM32）。</li>
+    <li>ST-Link 接 SWD（PA13/PA14 + GND，3.3V 由板子来），烧录电机测试程序；USB-TTL 打开串口助手（115200）。</li>
+    <li><strong>轮子架空</strong>，串口依次发：前进 → 后退 → 左转 → 右转 → 停止。某轮反转就交换该电机两根线。</li>
+    <li>落地试车。程序中 <strong>PWM 占空比上限 70%</strong>（8.4V×70%≈5.9V，保护 6V 额定电机）。</li>
+  </ol>
+  <div class="ok"><strong>常见问题：</strong>电机不转先查共地，再查 PA8（前轮板1）/ PA11（后轮板2）是否都输出高（STBY 使能），哪个轮子不转先看对应那块板的使能脚；某侧一直全速停不下来查 PWM 引脚是否接错；开关带灯在 7.4V 下灯不亮属正常，不影响开关功能；DCP3512 输出电压不对时禁止接主控。</div>
+</div>
+
+<div class="footer">
+  <p>项目：esp32_stm32_uart_mqtt_car ｜ 接线图版本 v1.6（2026-12-21：板1 前轮 / 板2 后轮；STBY PA8/PA11 独立控制）｜ 后续改动直接更新本文件。</p>
+  <p>项目 Python 环境：Conda <code>codex</code>（路径 <code>D:\YingYongXiaZai\Anaconda3\envs\codex</code>，激活：<code>conda activate codex</code>），需要 Python 脚本时统一使用。</p>
+  <p>下一步软件任务：CubeMX + HAL 建 STM32 工程（TIM3 四路 PWM、USART1 调试、USART2 预留）→ 电机驱动与串口指令协议 → ESP32 ESP-IDF 透传 → 手机 APK。</p>
+</div>
+
+</div>
+</body>
+</html>
