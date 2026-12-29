@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" font-family="'Microsoft YaHei','PingFang SC',sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#5f6368"/>
+    </marker>
+    <marker id="arrowG" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#0f9d58"/>
+    </marker>
+    <marker id="arrowB" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#1a56c4"/>
+    </marker>
+    <marker id="arrowR" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#d93025"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="640" fill="#f7f9fc"/>
+
+  <!-- ================= 控制链路 ================= -->
+  <text x="20" y="32" font-size="13" fill="#888">控制链路（一期实线 / 二三期虚线）</text>
+
+  <!-- 手机 -->
+  <rect x="20" y="60" width="150" height="80" rx="10" fill="#eef4ff" stroke="#1a56c4" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="95" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1c1e">手机 APK / 小程序</text>
+  <text x="95" y="114" text-anchor="middle" font-size="12" fill="#555">三期 · 蓝牙 / WiFi</text>
+
+  <!-- 手机 → ESP32 -->
+  <line x1="172" y1="100" x2="226" y2="100" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="199" y="90" text-anchor="middle" font-size="11" fill="#555">BLE / WiFi</text>
+
+  <!-- ESP32 -->
+  <rect x="230" y="60" width="160" height="80" rx="10" fill="#eef4ff" stroke="#1a56c4" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="310" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1c1e">ESP32（二期）</text>
+  <text x="310" y="114" text-anchor="middle" font-size="12" fill="#555">蓝牙 / WiFi 透传</text>
+
+  <!-- ESP32 → STM32 -->
+  <line x1="392" y1="100" x2="466" y2="100" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="429" y="90" text-anchor="middle" font-size="11" fill="#555">UART2 PA2/PA3</text>
+
+  <!-- STM32 -->
+  <rect x="470" y="42" width="230" height="116" rx="10" fill="#e6f6ec" stroke="#0f9d58" stroke-width="2"/>
+  <text x="585" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#1c1c1e">STM32F103C8T6</text>
+  <text x="585" y="92" text-anchor="middle" font-size="12" fill="#444">72MHz · HAL 模块化框架</text>
+  <text x="585" y="112" text-anchor="middle" font-size="12" fill="#444">TIM3 CH1~4  PWM 1kHz</text>
+  <text x="585" y="132" text-anchor="middle" font-size="12" fill="#444">PA8 / PA11 → STBY 使能</text>
+
+  <!-- STM32 → TB6612 -->
+  <line x1="702" y1="100" x2="786" y2="100" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="744" y="86" text-anchor="middle" font-size="11" fill="#555">4×PWM + 8×方向</text>
+
+  <!-- TB6612 -->
+  <rect x="790" y="55" width="150" height="90" rx="10" fill="#ffffff" stroke="#9aa4af" stroke-width="1.6"/>
+  <text x="865" y="80" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1c1e">TB6612 × 2</text>
+  <text x="865" y="102" text-anchor="middle" font-size="12" fill="#555">板1：前轮 A / B</text>
+  <text x="865" y="122" text-anchor="middle" font-size="12" fill="#555">板2：后轮 A / B</text>
+
+  <!-- TB6612 → 电机 -->
+  <line x1="942" y1="100" x2="976" y2="100" stroke="#5f6368" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="959" y="88" text-anchor="middle" font-size="10" fill="#555">AO/BO</text>
+
+  <!-- 电机 -->
+  <rect x="980" y="55" width="100" height="90" rx="10" fill="#fff8e1" stroke="#b26a00" stroke-width="1.6"/>
+  <text x="1030" y="84" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1c1e">TT 电机</text>
+  <text x="1030" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1c1e">× 4</text>
+  <text x="1030" y="126" text-anchor="middle" font-size="12" fill="#555">6V 1:48</text>
+
+  <!-- ================= 调试 / 烧录 ================= -->
+  <text x="20" y="210" font-size="13" fill="#888">调试 / 烧录</text>
+
+  <rect x="430" y="225" width="170" height="70" rx="10" fill="#ffffff" stroke="#9aa4af" stroke-width="1.6"/>
+  <text x="515" y="250" text-anchor="middle" font-size="13" font-weight="700" fill="#1c1c1e">USB-TTL（CH340）</text>
+  <text x="515" y="271" text-anchor="middle" font-size="11" fill="#555">115200 指令 + 日志</text>
+
+  <path d="M515 225 L515 190 L585 165" fill="none" stroke="#0f9d58" stroke-width="2" marker-end="url(#arrowG)"/>
+  <text x="455" y="212" font-size="11" fill="#0f9d58">USART1</text>
+  <text x="495" y="200" font-size="10" fill="#888">PA9 / PA10</text>
+
+  <rect x="650" y="225" width="150" height="70" rx="10" fill="#ffffff" stroke="#9aa4af" stroke-width="1.6"/>
+  <text x="725" y="250" text-anchor="middle" font-size="13" font-weight="700" fill="#1c1c1e">ST-Link V2</text>
+  <text x="725" y="271" text-anchor="middle" font-size="11" fill="#555">SWD 烧录 / 调试</text>
+
+  <path d="M700 225 L700 190 L640 165" fill="none" stroke="#0f9d58" stroke-width="2" marker-end="url(#arrowG)"/>
+  <text x="712" y="212" font-size="11" fill="#0f9d58">SWD</text>
+  <text x="700" y="200" font-size="10" fill="#888">PA13 / PA14</text>
+
+  <!-- ================= 供电链路 ================= -->
+  <text x="20" y="350" font-size="13" fill="#888">供电链路</text>
+
+  <!-- 电池 -->
+  <rect x="30" y="400" width="160" height="80" rx="10" fill="#e6f6ec" stroke="#0f9d58" stroke-width="1.8"/>
+  <text x="110" y="431" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1c1e">电池 7.4V 2S</text>
+  <text x="110" y="454" text-anchor="middle" font-size="12" fill="#555">2600mAh · T 插</text>
+
+  <!-- 电池 → 开关 -->
+  <line x1="192" y1="440" x2="246" y2="440" stroke="#d93025" stroke-width="2.4" marker-end="url(#arrowR)"/>
+  <text x="219" y="430" text-anchor="middle" font-size="10" fill="#d93025">红线</text>
+
+  <!-- 开关 -->
+  <rect x="250" y="400" width="140" height="80" rx="10" fill="#ffffff" stroke="#9aa4af" stroke-width="1.6"/>
+  <text x="320" y="431" text-anchor="middle" font-size="13" font-weight="700" fill="#1c1c1e">KCD4 开关</text>
+  <text x="320" y="453" text-anchor="middle" font-size="11" fill="#555">串正极 · 一进一出</text>
+
+  <!-- 开关 → 分线点 -->
+  <line x1="392" y1="440" x2="436" y2="440" stroke="#d93025" stroke-width="2.4" marker-end="url(#arrowR)"/>
+  <text x="414" y="430" text-anchor="middle" font-size="10" fill="#d93025">红线</text>
+
+  <!-- 分线点 -->
+  <rect x="440" y="400" width="140" height="80" rx="10" fill="#fff4f2" stroke="#e8710a" stroke-width="1.8"/>
+  <text x="510" y="431" text-anchor="middle" font-size="13" font-weight="700" fill="#1c1c1e">分线点</text>
+  <text x="510" y="453" text-anchor="middle" font-size="11" fill="#555">总正 / 总负 1 进 3 出</text>
+
+  <!-- 分线点 → DCP3512 -->
+  <line x1="582" y1="440" x2="618" y2="440" stroke="#1a56c4" stroke-width="2.2" marker-end="url(#arrowB)"/>
+  <text x="600" y="430" text-anchor="middle" font-size="10" fill="#1a56c4">IN±</text>
+
+  <!-- DCP3512 -->
+  <rect x="620" y="400" width="150" height="80" rx="10" fill="#eef4ff" stroke="#1a56c4" stroke-width="1.6"/>
+  <text x="695" y="431" text-anchor="middle" font-size="13" font-weight="700" fill="#1c1c1e">DCP3512 降压</text>
+  <text x="695" y="453" text-anchor="middle" font-size="11" fill="#555">OUT1 = 5.0V</text>
+
+  <!-- DCP3512 → STM32 (5V) -->
+  <path d="M695 400 L695 330 L625 330 L625 165" fill="none" stroke="#1a56c4" stroke-width="2" marker-end="url(#arrowB)"/>
+  <text x="702" y="322" font-size="11" fill="#1a56c4">5V → STM32 5V 脚</text>
+
+  <!-- 分线点 → TB6612 VM -->
+  <path d="M510 400 L510 368 L880 368 L880 150" fill="none" stroke="#d93025" stroke-width="2" marker-end="url(#arrowR)"/>
+  <text x="640" y="360" font-size="11" fill="#d93025">VM 7.4V → 板1 / 板2</text>
+
+  <!-- STM32 3.3V → VCC -->
+  <line x1="470" y1="128" x2="430" y2="128" stroke="#e8710a" stroke-width="1.8"/>
+  <path d="M430 128 L430 176 L840 176 L840 150" fill="none" stroke="#e8710a" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="540" y="171" font-size="10" fill="#e8710a">STM32 3.3V → 两板 VCC</text>
+
+  <!-- 共地说明 -->
+  <rect x="30" y="505" width="1040" height="42" rx="8" fill="#ffffff" stroke="#dfe3e8"/>
+  <text x="550" y="531" text-anchor="middle" font-size="12" fill="#444">全车共地：电池 − → 总负分线点 → 板1/板2 GND、DCP3512 IN−、STM32 GND（黑线直通，不经过开关）</text>
+
+  <!-- 图例 -->
+  <line x1="30" y1="585" x2="70" y2="585" stroke="#0f9d58" stroke-width="2"/>
+  <text x="78" y="589" font-size="11" fill="#666">一期已实现</text>
+  <line x1="190" y1="585" x2="230" y2="585" stroke="#1a56c4" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text x="238" y="589" font-size="11" fill="#666">二期 / 三期规划</text>
+  <text x="380" y="589" font-size="11" fill="#888">模块化代码结构：bsp_config · serial_port · motor · chassis · comm_protocol · app_main · bootlog</text>
+</svg>
